@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ quiz.title }}</title>
+    <script>
+        let timer;
+        function startTimer(duration, display, questionId) {
+            let time = duration, minutes, seconds;
+            timer = setInterval(function () {
+                minutes = parseInt(time / 60, 10);
+                seconds = parseInt(time % 60, 10);
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                display.textContent = minutes + ":" + seconds;
+                if (--time < 0) {
+                    clearInterval(timer);
+                    alert("Time's up!");
+                }
+            }, 1000);
+        }
+        function pressBuzzer(questionId) {
+            fetch('/buzzer/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({question_id: questionId})
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert("Buzzer pressed at " + data.time);
+            });
+        }
+    </script>
+</head>
+<body>
+    <h1>{{ quiz.title }}</h1>
+    {% for question in questions %}
+        <div>
+            <p>{{ question.text }}</p>
+            <button onclick="pressBuzzer({{ question.id }})">Press Buzzer</button>
+            <p>Time Left: <span id="timer-{{ question.id }}"></span></p>
+            <script>
+                startTimer({{ question.time_limit }}, document.getElementById('timer-{{ question.id }}'), {{ question.id }});
+            </script>
+        </div>
+    {% endfor %}
+</body>
+</html>

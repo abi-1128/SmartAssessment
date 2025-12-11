@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ quiz.title }}</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="bg-dark">
+<div class="container">
+  <h1>{{ quiz.title }}</h1>
+  <p>{{ quiz.description }}</p>
+  <div id="question-container">
+    <!-- For demonstration, we assume one question with id=1. In practice, dynamically load questions. -->
+    <h3 id="question-text">Sample Question: What is 2+2?</h3>
+    <button id="buzzer-btn" class="btn btn-primary">Buzz In!</button>
+  </div>
+  <p>Time left: <span id="timer">{{ quiz.timer }}</span> seconds</p>
+  <div id="message" class="mt-3"></div>
+</div>
+
+<script>
+  const quizId = "{{ quiz.id }}";
+  // In production, use wss:// if using SSL.
+  const socket = new WebSocket("ws://" + window.location.host + "/ws/quiz/" + quizId + "/");
+
+  socket.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      document.getElementById("message").innerText = data.message;
+  };
+
+  document.getElementById("buzzer-btn").addEventListener("click", function(){
+      // Here we assume the question id is 1.
+      socket.send(JSON.stringify({ "question_id": 1 }));
+      this.disabled = true;
+  });
+
+  // Simple countdown timer.
+  let timeLeft = parseInt(document.getElementById("timer").innerText);
+  const timerEl = document.getElementById("timer");
+  const countdown = setInterval(() => {
+      timeLeft--;
+      timerEl.innerText = timeLeft;
+      if(timeLeft <= 0) {
+          alert("Time's Up!!");
+          clearInterval(countdown);
+          document.getElementById("buzzer-btn").disabled = true;
+      }
+  }, 1000);
+</script>
+</body>
+</html>

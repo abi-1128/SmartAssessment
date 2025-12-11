@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Quiz List</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="bg-info">
+<div class="container">
+  <h1>Available Quizzes</h1>
+  <ul class="list-group">
+    {% for quiz in quizzes %}
+      <li class="list-group-item">
+        <a href="{% url 'quiz_detail' quiz.pk %}">{{ quiz.title }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+</body>
+</html>
